@@ -1,0 +1,87 @@
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #eee;
+  padding-bottom: 20px;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+h1 {
+  color: #ff4081;
+  margin: 0;
+}
+.search-bar {
+  display: flex;
+  gap: 10px;
+}
+.search-bar input {
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 16px;
+  width: 250px;
+}
+.search-bar button {
+  background: #ff4081;
+  color: white;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.tabs button {
+  background: none;
+  border: 1px solid #ccc;
+  padding: 10px 20px;
+  margin-left: 10px;
+  cursor: pointer;
+  border-radius: 5px;
+  font-size: 16px;
+}
+.tabs button.active {
+  background: #ff4081;
+  color: white;
+  border-color: #ff4081;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+}
+.card {
+  border: 1px solid #eee;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  background: white;
+}
+.card h3 {
+  margin-top: 0;
+  color: #333;
+}
+.card p {
+  color: #666;
+  margin: 5px 0;
+}
+.card button {
+  margin-top: 15px;
+  background: #ff4081;
+  color: white;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 5px;
+  cursor: pointer;
+  width: 100%;
+}
+.card button:hover {
+  background: #e91e63;
+}

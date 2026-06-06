@@ -1,0 +1,685 @@
+ 
+資料庫系統 1272  
+班級 :資訊工程學系二年級 丙班  
+ 
+ 
+K-Pop Hub  
+全方位偶像資訊與多媒體
+整合系統  
+ 
+ 
+組別 : A07 
+成員名單 : 
+• 學號 : D1349260 | 姓名 : 陳信宇  
+• 學號 : D1349290 | 姓名 : 許仲佑  
+• 學號 : D1349095 | 姓名 : 顏宏育  
+• 學號 : D1349762 | 姓名 : 陳俊儫 1. 主題  
+K-Pop Hub ：全方位偶像資訊與多媒體整合系統  
+資料擷取來源將聚焦於特定的官方網站或官方社群  API，以確保未來「自動化
+資料採集」機制的穩定性與可行性。  
+2. 目的與核心目標  
+開發動機：  隨著  K-Pop 產業發展，偶像資訊散落於  Instagram 、Weverse、
+Berriz 等各大社群平台，粉絲缺乏一個整合性的查詢入口。基於組員對追星文
+化的興趣與參與演唱會的經驗，期望建立一個具備 自動化更新能力 的整合系
+統。  
+核心目標：  
+1. 精準檢索與多維度查詢：  使用者可以透過藝人藝名、本名、團體名稱或
+經紀公司快速搜尋資料。  
+2. 完善的關聯與收藏機制：  一位使用者可建立多筆收藏，並明確區分「收
+藏多位藝人」與「收藏多個團體」的獨立關聯。  
+3. 多媒體資料完整性：  確保孤兒資料（ Orphan Data ）不發生，每筆多媒
+體資料（ Media）至少且必須對應一位特定藝人或一個特定團體。  
+4. 自動化採集防呆機制：  自動化程式從外部抓取資料時，必須透過外部識
+別碼（ Source ID ）或唯一網址（ URL）進行比對，不得重複新增已存在
+的藝人、團體或多媒體資料。  
+5. 完整的系統稽核追蹤：  管理員可透過後台更新或停用錯誤資料，且所有
+的資料異動與自動化採集皆須留下操作紀錄（ Admin_Log ）。 
+3. 系統使用者  
+• 一般使用者  (一般粉絲 ) 
+o 對應系統的  User Entity 。 
+o 搜尋並瀏覽偶像與團體的基本資訊。  
+o 觀看系統內整合的圖片藝廊與影音作品。  
+o 建立個人化帳戶，並將喜愛的藝人或團體加入個人收藏（形成  User - Favorite - Artist/Group 的 M:N 多對多關係 ）。 
+• 系統管理員  (後台維護者 ) 
+o 監控系統狀態與效能。  
+o 執行並控制自動化程式進行資料蒐集，將抓取的資料寫入對應的
+資料庫實體。  
+o 對異常數據進行手動維護與更新，確保資料庫內容  (CRUD) 的完
+整性。  
+4. 使用者需求功能與實體  (Entity) 對應  
+為銜接後續資料庫開發，各系統功能已對應初步實體設計：  
+•  F1 偶像與團體檢索系統：  支援全域關鍵字搜尋。使用者可依「團體」查看
+所有現任與歷任成員，也可依「藝人」查看其所屬的所有團體歷史。  
+•  F2 多媒體資源視覺化：  呈現高清圖片與影音。系統會依據  Media 的 
+owner_type 精準回傳該藝人或團體的專屬媒體庫。  
+•  F3 使用者個人收藏管理：  
+F3.1 新增 /移除收藏：將喜愛偶像 /團體加入或移出個人收藏清單。  
+F3.2 瀏覽收藏：使用者可隨時查看自己的專屬收藏清單。  
+•  F4 自動化資料採集控制後台（細化排程） ：  
+F4.1 採集  Artist 資料  
+F4.2 採集  Group 資料  
+F4.3 採集  Media 資料  
+•  F5 數據檢核與異動管理：  
+F5.1 管理員可手動更正錯誤資料欄位。  
+F5.2 管理員可手動停用（設為無效）失效的外部媒體連結。  
+F5.3 管理員可查詢最近更新的藝人、媒體資料或採集紀錄。  
+  
+5. 使用案例  (Use Cases)  
+為確保  CRUD (新增、查詢、修改、刪除 ) 功能的完整性，已擴充資料建立  
+(Create) 相關之使用案例，並於輸入 /輸出中導入  Primary Key (PK) 的概念：  
+使用案例編
+號 使用案例名
+稱 參與者  系統功能描
+述 輸入資料  輸出 /顯示資
+料 
+UC-01 查詢偶像基
+本資料   
+(Read)  一般使用者  系統比對資
+料庫後回傳
+完整關聯資
+訊 搜尋關鍵字  藝名、本
+名、生日、
+所屬團體、
+公司   
+(包含  
+artist_id, 
+group_id)  
+UC-02 瀏覽多媒體
+相簿   
+(Read)  一般使用者  撈取媒體紀
+錄並以藝廊
+模式呈現  選擇藝人 /團
+體 獨立媒體物
+件清單   
+(包含  
+media_id, url, 
+type)  
+UC-03 管理個人追
+蹤清單   
+(Create/Delet
+e) 一般使用者  將 User 與 
+Artist/Group 
+的對應關係
+寫入或移出  
+Favorite 紀
+錄 user_id, 
+artist_id 或 
+group_id  系統狀態提
+示(成功 /失
+敗) UC-04 啟動自動化
+採集   
+(Create/Upda
+te) 系統管理員  驅動自動化
+程序採集新
+數據，並解
+析存入對應  
+Entity 
+(Artist/Media
+) 採集指令、
+目標資料源
+網址  擷取成功
+數、新增實
+體資料筆數  
+UC-05 手動校正數
+據  
+(Update/Dele
+te) 系統管理員  針對錯誤的
+實體紀錄進
+行手動修改
+或刪除無效
+連結  欲修改欄
+位、新資料
+內容  資料異動結
+果、更新後
+紀錄  
+UC-06 新增藝人 /團
+體資料   
+(Create)  系統管理員  手動於後台
+建立全新的
+藝人或團體
+實體紀錄  藝人 /團體基
+本屬性資料  建立成功提
+示與新紀錄  
+ID 
+(artist_id/gro
+up_id)  
+UC-07 新增多媒體
+資源   
+(Create)  系統管理員  手動將外部
+圖片 /影片建
+檔為獨立的
+多媒體  
+Entity  媒體屬性  
+(url, type 等) 
+以及關聯的
+藝人 /團體  建立成功提
+示與新  
+media_id  
+ 
+ 
+ 
+ 
+ 6. 資料庫實體與關聯模型  (Entity -Relationship Model)  
+6.1 實體類型  (Entity Types)  
+本系統主要由以下核心實體構成：  
+1. User (使用者 )：系統的註冊會員，包含一般粉絲與系統管理員。  
+2. Artist (藝人 )：獨立的偶像個體，擁有基本資料如姓名、生日、經紀公司
+等。  
+3. Group (團體 )：偶像團體實體，擁有團名、出道日期等屬性。  
+4. Media (多媒體 )：從各大平台擷取或手動新增的圖片與影片資源。  
+5. Favorite_Artist ( 藝人收藏 )：記錄使用者對藝人的收藏關係。  
+6. Favorite_Group ( 團體收藏 )：記錄使用者對團體的收藏關係。  
+7. Artist_Group ( 藝人團體關聯 )：記錄藝人所屬團體及歷史。  
+8. Admin_Log ( 管理員操作日誌 )：記錄系統管理員的操作行為。  
+6.2 實體間的關係  (Relationships)  
+1. 藝人團體關聯   
+Artist — Artist_Group — Group  
+• Cardinality : M:N (在 Relational Schema 中以  Artist_Group 映射 ) 
+• Artist participation : Optional  
+• Group participation : Optional  
+• 說明 : 一位藝人可以隸屬多個團體；一個團體可包含多位藝人。
+Artist_Group 額外記錄  join_date、leave_date 、role_in_group ，支援歷史
+查詢。  
+• Business Rule : 
+o 一位藝人在同一個團體中，可以有多次加入紀錄，但每次加入時
+間 (join_date) 必須不同。  
+o leave_date 不可早於  join_date。 o 同一位藝人在同一團體中，不可同時存在兩筆  leave_date IS NULL 。 
+2. 藝人收藏關係   
+User — Favorite_Artist — Artist  
+• Cardinality: M:N  
+• User & Artist participation: Optional  
+• 說明 : 使用者收藏藝人的專屬關係，記錄收藏建立的時間。  
+3. 團體收藏關係   
+User — Favorite_Group — Group  
+• Cardinality: M:N  
+• User & Group participation: Optional  
+• 說明 : 使用者收藏團體的專屬關係，與收藏藝人獨立分開，確保  Schema 
+清晰。  
+4. 多媒體擁有關係   
+Artist/Group — Media  
+• Cardinality: 1:N 
+• Artist / Group participation: Optional  
+• Media participation:  Mandatory  
+• 說明 : 一筆多媒體資料必須屬於一位藝人或一個團體。  6.3 概念實體關聯圖  (Conceptual ER Diagram)  
+ 
+7.1 資料表清單與欄位設計  
+1. User (使用者表 ) 
+欄位名稱  資料型態  限制條件  說明  
+user_id  int PK, AI  唯一識別碼  
+username  varchar(50)  UNIQUE, NOT NULL  使用者名稱  
+email  varchar(100)  UNIQUE, NOT NULL  電子信箱  
+password_hash  varchar(255)  NOT NULL  加密後的密碼  
+role ENUM('user', 
+'admin')  NOT NULL, DEFAULT 
+'user'  權限角色  
+ 
+ 
+ 
+2. Artist ( 藝人表 ) 
+欄位名稱  資料型態  限制條件  說明  
+artist_id  int PK, AI  唯一識別碼  
+stage_name  varchar(100)  NOT NULL  藝名  
+real_name  varchar(100)  Nullable  本名  
+birth_date  date Nullable  生日  
+agency  varchar(100)  Nullable  經紀公司  
+description  text Nullable  藝人簡介  
+is_active  boolean  NOT NULL, DEFAULT 
+TRUE  是否活躍  
+source_id  varchar(50)  UNIQUE, Nullable  外部平台  ID (防重複
+爬取 ) 
+Candidate Key: UNIQUE(stage_name, agency) -- 確保同公司不會有重複藝名  
+3. Group ( 團體表 ) 
+欄位名稱  資料型態  限制條件  說明  
+group_id  int PK, AI  唯一識別碼  
+group_name  varchar(100)  NOT NULL  團體名稱  
+agency  varchar(100)  Nullable  經紀公司  
+debut_date  date Nullable  出道日期  
+description  text Nullable  團體簡介  
+is_active  boolean  NOT NULL, DEFAULT 
+TRUE  是否活躍  
+source_id  varchar(50)  UNIQUE, Nullable  外部平台  ID (防重複
+爬取 ) 
+Candidate Key: UNIQUE(group_name, agency) -- 確保同公司不會有重複團體名  4. Artist_Group ( 藝人團體關聯表 ) 
+欄位名稱  資料型態  限制條件  說明  
+artist_id  int PK, FK -> artist  關聯藝人  
+group_id  int PK, FK -> group  關聯團體  
+join_date  date PK, NOT NULL  加入日期  
+leave_date  date Nullable  退出日期  (NULL 表仍在籍 ) 
+role_in_group  varchar(50)  Nullable  團內擔當  (如：主唱、隊長 ) 
+Constraint: CHECK (leave_date IS NULL OR leave_date >= join_date)  
+ 
+5. Favorite_Artist ( 藝人收藏表 ) 
+欄位名稱  資料型態  限制條件  說明  
+user_id  int PK, FK -> user  收藏者  
+artist_id  int PK, FK -> artist  被收藏的
+藝人  
+created_at  datetime  NOT NULL, DEFAULT 
+CURRENT_TIMESTAMP  收藏時間  
+ 
+6. Favorite_Group ( 團體收藏表 ) 
+欄位名稱  資料型態  限制條件  說明  
+user_id  int PK, FK -> user  收藏者  
+group_id  int PK, FK -> group  被收藏的
+團體  
+created_at  datetime  NOT NULL, DEFAULT 
+CURRENT_TIMESTAMP  收藏時間  
+ 7. Media ( 多媒體表 ) 
+欄位名稱  資料型態  限制條件  說明  
+media_id  int PK, AI  唯一識別碼  
+artist_id  int FK -> artist, 
+Nullable  歸屬藝人  
+group_id  int FK -> group, 
+Nullable  歸屬團體  
+url varchar(500)  UNIQUE, NOT 
+NULL  資源連結  (防重複新增 ) 
+media_type  ENUM('image','
+video')  NOT NULL  媒體類型  
+platform_sou
+rce ENUM('Instagra
+m','Weverse','Yo
+uTube','Berriz')  NOT NULL  來源平台  
+title varchar(255)  Nullable  媒體標題 /描述  
+upload_date  date Nullable  官方發布時間  
+created_at  datetime  NOT NULL, 
+DEFAULT 
+CURRENT_TIME
+STAMP  系統建檔時間  
+Constraint: CHECK ((artist_id IS NOT NULL AND group_id IS NULL) OR (artist_id 
+IS NULL AND group_id IS NOT NULL))  
+ 
+ 
+ 
+ 
+ 8. Admin_Log ( 管理員操作日誌 ) 
+欄位名稱  資料型態  限制條件  說明  
+log_id  int PK, AI  日誌編號  
+admin_id  int FK -> user, NOT NULL  執行操作的
+管理員  
+action_type  CHAR(1)  NOT NULL, CHECK IN ('C','R','U','D')  操作類型  
+target_table  varchar(50)  NOT NULL  受影響的資
+料表  
+target_id  int NOT NULL  受影響的紀
+錄ID 
+old_value  text Nullable  異動前舊值  
+new_value  text Nullable  異動後新值  
+action_time  datetime  NOT NULL, DEFAULT 
+CURRENT_TIMESTAMP  操作發生時
+間 
+ 
+7.2 設計決策摘要  
+1. 引入關聯表  (Artist_Group) ：解決藝人可能屬於多個團體（如子團、企
+劃團）的  M:N 複雜情況。  
+2. 整合收藏表  (User_Favorites) ：將對  Artist 和 Group 的收藏行為統一管
+理，方便前端一次性撈取使用者的追蹤清單。  
+3. Media 歸屬彈性 ：考慮到  K-Pop 資源有時是團體照，有時是個人直
+拍，採用  Nullable FK 但限制至少擇一關聯，能精準對應資料來源。  
+4. Admin_Log 獨立化：確保資料庫具備稽核能力，尤其在自動化採集
+（F4）出錯時，能回溯是哪次排程產生的異常數據。  
+ 
+ 7.3 資料庫綱要正規化與功能相依性  (Functional Dependency) 分析  
+為確保資料庫減少資料冗餘與避免更新異常，本系統的  Relational Schema 皆經
+過檢驗，目前設計均符合第三正規化  (3NF)。以下列出核心實體的功能相依性  
+(FD) 分析：  
+1. User (使用者表 ) 
+• 綱要 : User(user_id, username, email, password hash, role)  
+• 功能相依性  (FD) : 
+o user_id -> username, email, password hash, role  
+• 3NF 說明 : 主鍵為單一屬性  user_id，所有非鍵屬性皆完全功能相依於主
+鍵（符合  2NF）；且非鍵屬性之間不存在互相依賴的遞移相依（符合  
+3NF）。  
+2. Artist ( 藝人表 ) 
+• 綱要 : Artist (artist_id, stage_name, real  name, birth_date, agency, description, 
+is_active, source_id)  
+• 功能相依性  (FD)  
+o artist_id -> stage_name, real_name, birth_date, agency, description, 
+is_active, source_id  
+• 3NF 說明 : 主鍵為單一屬性  artist_id，無部分相依（符合  2NF）。藝
+名、本名、生日等基本資料皆直接相依於該藝人 ID，無遞移相依關係，
+故符合  3NF。 
+3. Group ( 團體表 ) 
+• 綱要 : Group(group_id, group_name, agency, debut_date, description, 
+is_active, source_id)  
+• 功能相依性  (FD) : 
+o group_id -> group_name, agency, debut_date, description, is_active, 
+source_id  
+• 3NF 說明 : 所有屬性皆為不可分割的基元值（符合  1NF）。主鍵單一，
+無部分相依（符合  2NF）。團名、出道日等非鍵屬性皆直接相依於  
+group_id，未發生遞移相依，設計符合  3NF。 8. 資料庫實作與驗證  
+8.1 欄位值域  (Domain) 與條件約束  (Constraints) 設計說明  
+在建立資料表前，我們先定義系統核心資料表的值域與約束，確保寫入資料庫
+的數據具備完整性與一致性：  
+1. User (使用者表 ): 
+o 主鍵  (PK): user_id (INT, AUTO_INCREMENT) 。 
+o 唯一約束  (UNIQUE): username 與 email。 
+o 值域約束  (Domain): role 限定為  'user' 或 'admin'，預設  
+'user'。 
+2. Artist (藝人表 ) & Group ( 團體表 ): 
+o 預設值  (DEFAULT): is_active (BOOLEAN) 預設  TRUE。 
+o 唯一約束  (UNIQUE): source_id ( 防重複爬取 )。 
+3. Artist_Group ( 藝人團體關聯表 ): 
+o 複合主鍵  (Composite PK): artist_id, group_id, join_date 。 
+o 外鍵約束  (FK): 參照  Artist 與 Group 表，並設  ON DELETE 
+CASCADE 。 
+o 檢查約束  (CHECK): 退出日期  leave_date 必須大於等於  
+join_date ，或為  NULL。 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 8.2 關聯資料表建立語法  (CREATE TABLE)  
+以下為根據上述設計所實作的  SQL 建表語句：  
+ 
+CREATE TABLE User (  
+    user_id INT AUTO_INCREMENT PRIMARY KEY,  
+    username VARCHAR(50) NOT NULL UNIQUE,  
+    email VARCHAR(100) NOT NULL UNIQUE,  
+    password_hash VARCHAR(255) NOT NULL,  
+    role ENUM('user', 'admin') NOT NULL DEFAULT 'user'  
+); 
+ 
+CREATE TABLE Artist (  
+    artist_id INT AUTO_INCREMENT PRIMARY KEY,  
+    stage_name VARCHAR(100) NOT NULL,  
+    real_name VARCHAR(100),  
+    birth_date DATE,  
+    agency VARCHAR(100),  
+    description TEXT,  
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,  
+    source_id VARCHAR(50) UNIQUE  
+); 
+ 
+CREATE TABLE `Group` (  
+    group_id INT AUTO_INCREMENT PRIMARY KEY,  
+    group_name VARCHAR(100) NOT NULL,  
+    agency VARCHAR(100),  
+    debut_date DATE,  
+    description TEXT,  
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,  
+    source_id VARCHAR(50) UNIQUE  
+); 
+ 
+CREATE TABLE Artist_Group (  
+    artist_id INT NOT NULL,  
+    group_id INT NOT NULL,  
+    join_date DATE NOT NULL,      leave_date DATE NULL,  
+    role_in_group VARCHAR(50),  
+    PRIMARY KEY (artist_id, group_id, join_date),  
+    FOREIGN KEY (artist_id) REFERENCES Artist(artist_id) ON DELETE 
+CASCADE,  
+    FOREIGN KEY (group_id) REFERENCES `Group`(group_id) ON DELETE 
+CASCADE,  
+    CONSTRAINT chk_dates CHECK (leave_date IS NULL OR leave_date >= 
+join_date)  
+); 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+8.3 範例資料匯入  (INSERT INTO) 與資料筆數統整  
+為進行查詢測試，我們將代表性的資料匯入系統中：  
+• User 表：共  5 筆 
+• Group 表：共  5 筆 
+• Artist 表：共  8 筆 
+• Artist_Group 表：共  8 筆 (包含跨團、已解散團體的歷史紀錄 ) 
+-- 插入 User 資料 
+INSERT INTO User (username, email, password_hash, role) VALUES  
+('admin_master', 'admin@kpophub.com', 'hash_admin', 'admin'),  
+('bunny_fan', 'bunny@gmail.com', 'hash_111', 'user'),  
+('dive_fan', 'dive@gmail.com', 'hash_222', 'user'),  
+('fearnot_fan', 'fearnot@gmail.com', 'hash_333', 'user'),  
+('general_kpop', 'kpoplover@yahoo.com', 'hash_444', 'user');  
+ 
+-- 插入 Group 資料 
+INSERT INTO `Group` (group_name, agency, debut_date, is_active) 
+VALUES  
+('NewJeans', 'ADOR', '2022 -07-22', TRUE),  
+('IVE', 'Starship Entertainment', '2021 -12-01', TRUE),  
+('LE SSERAFIM', 'Source Music', '2022 -05-02', TRUE),  
+('IZ*ONE', 'Off The Record', '2018 -10-29', FALSE),  
+('aespa', 'SM Entertainment', '2020 -11-17', TRUE);  
+ 
+-- 插入 Artist 資料 
+INSERT INTO Artist (stage_name, real_name, birth_date, agency) VALUES  
+('IU', ' 李知恩', '1993 -05-16', 'EDAM Entertainment'),  
+('Hanni', 'Ph ạm Ngọc Hân', '2004 -10-06', 'ADOR'),  
+('Minji', ' 金珉智', '2004 -05-07', 'ADOR'),  
+('Wonyoung', ' 張員瑛', '2004 -08-31', 'Starship Entertainment'),  
+('Yujin', ' 安俞真', '2003 -09-01', 'Starship Entertainment'),  
+('Sakura', ' 宮脇咲良 ', '1998 -03-19', 'Source Music'),  
+('Chaewon', ' 金采源', '2000 -08-01', 'Source Music'),  
+('Karina', ' 劉知珉', '2000 -04-11', 'SM Entertainment');  
+ 
+-- 插入 Artist_Group 關聯資料  INSERT INTO Artist_Group (artist_id, group_id, join_date, leave_date, 
+role_in_group) VALUES  
+(2, 1, '2022 -07-22', NULL, 'Main Vocalist'),  
+(3, 1, '2022 -07-22', NULL, 'Leader'),  
+(4, 4, '2018 -10-29', '2021 -04-29', 'Center'),  
+(4, 2, '2021 -12-01', NULL, 'Vocalist'),  
+(5, 4, '2018 -10-29', '2021 -04-29', 'Vocalist'),  
+(5, 2, '2021 -12-01', NULL, 'Leader'),  
+(6, 3, '2022 -05-02', NULL, 'Vocalist'),  
+(8, 5, '2020 -11-17', NULL, 'Leader');  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+8.4 資料查詢與呈現   
+透過  SELECT * 指令檢查資料表的實際存儲狀況，確認編碼（ UTF -8）正確且
+無亂碼，並驗證各欄位約束是否如預期運作。  
+驗證結果：  
+• Artist 表驗證：成功儲存藝人藝名、本名及所屬經紀公司。  
+• Group 表驗證：成功紀錄團體名稱及出道日期。  
+ 
+ 
+ 
+9. 技術堆疊（ Technology Stack ） 
+層次  預計使用技術  
+前端（表示層）  React搭配  HTML/CSS/JS  
+後端（應用層）  Django  
+資料庫（資料層）  MySQL  
+10. 三層架構圖  
+10.1 系統架構流程圖  
+使用者端  (瀏覽器 /React) ➜ 後端伺服器  (Django REST API) ➜ 資料庫存取層  
+(SQL/ORM) ➜ 資料庫伺服器  (MySQL)  
+10.2 各層職責與資料流動說明  
+1. 表示層  (Presentation Layer) - 前端  (瀏覽器 ) 
+o 職責 : 負責接收使用者的操作（如點擊搜尋、加入收藏），並將
+這些操作打包成帶有參數的  REST API 請求發送給後端。  
+o 資料流向 : 將使用者輸入（如搜尋關鍵字  artist_name="IU" ）轉換
+為 HTTP GET/POST 請求，並接收後端回傳的  JSON 格式資料
+進行畫面動態渲染。  
+2. 應用層  (Application Layer) - 後端  (伺服器 ) 
+o 職責 : 系統的核心大腦。接收前端請求後，處理身分驗證（ Token 
+檢查）與核心業務邏輯。若是爬蟲功能（ F4），則向外部網站發
+起請求擷取資料。  
+o 資料流向 : 將前端傳來的  API 請求解析，轉換為對應的  SQL 語
+法（如  SELECT * FROM Artist WHERE name='IU' ），發送給資
+料庫。隨後將資料庫回傳的原生資料轉換並打包成輕量化的  
+JSON 格式回傳給前端。  
+3. 資料層  (Data Layer) - 資料庫  (MySQL)  
+o 職責 : 負責資料的持久化儲存與讀取。維護  User、Artist、
+Group、Media 等實體的資料表關聯與完整性。  o 資料流向 : 接收後端的  SQL 指令執行  CRUD（新增、讀取、更
+新、刪除）操作，並將成功寫入的狀態或查詢到的資料集
+（Recordset ）回傳給後端伺服器。  
+11. REST API 規格表  
+端點  (Endpoint)  方法  
+(Meth
+od) 描述  輸入  
+(Payload/Quer
+y) 輸出  
+(Response)  對應  
+Use 
+Case  
+/api/artists  GET  查詢所有藝人  
+(支援關鍵字
+搜尋 ) keyword ( 可選 ) 藝人基本資
+料清單  
+(JSON)  UC-01 
+/api/artists/{id}  GET  查詢特定藝人
+詳細資料  artist_id ( 網址
+路徑 ) 藝人詳細資
+料 (JSON)  UC-01 
+/api/groups  GET  查詢所有團體  
+(支援關鍵字
+搜尋 ) keyword ( 可選 ) 團體基本資
+料清單  
+(JSON)  UC-01 
+/api/groups/{id}  GET  查詢特定團體
+詳細資料  group_id ( 網址
+路徑 ) 團體詳細資
+料 (JSON)  UC-01 
+/api/artists/{id}/media  GET  查詢特定藝人
+的多媒體相簿  artist_id ( 網址
+路徑 ) 多媒體物件
+清單  (圖片 /
+影片 ) UC-02 
+/api/groups/{id}/media  GET  查詢特定團體
+的多媒體相簿  group_id ( 網址
+路徑 ) 多媒體物件
+清單  (圖片 /
+影片 ) UC-02 
+/api/favorites/artists  POST  收藏藝人  user_id, artist_id  收藏成功訊
+息、建立時
+間 UC-03 
+/api/favorites/artists/{id
+} DELE
+TE 取消收藏藝人  user_id (Token), 
+artist_id  移除成功訊
+息 UC-03 /api/favorites/groups  POST  收藏團體  user_id, 
+group_id  收藏成功訊
+息、建立時
+間 UC-03 
+/api/favorites/groups/{i
+d} DELE
+TE 取消收藏團體  user_id (Token), 
+group_id  移除成功訊
+息 UC-03 
+/api/admin/scrape/artist
+s POST  啟動自動化採
+集 - 藝人  target_url  成功擷取並
+新增的資料
+筆數  UC-04 
+/api/admin/scrape/medi
+a POST  啟動自動化採
+集 - 媒體  target_url  成功擷取並
+新增的資料
+筆數  UC-04 
+/api/admin/media/{id}  PUT  管理員手動修
+改媒體資料 /
+停用連結  media_id, 更新
+資料  狀態更新成
+功訊息與  
+Log UC-05 
+/api/admin/media/{id}  DELE
+TE 管理員手動刪
+除無效媒體  media_id  刪除成功訊
+息與  Log UC-05 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 12. CRUD 對照表 
+12.1 CRUD 對照表 
+功能  涉及資料表  SQL 操作  
+新增使用者  (註
+冊) user INSERT  
+查詢偶像基本資
+料 artist, group  SELECT  
+查詢團體成員  artist, artist_group  SELECT + JOIN  
+瀏覽多媒體相簿  media  SELECT  
+收藏喜愛藝人  favorite_artist  INSERT  
+取消收藏藝人  favorite_artist  DELETE  
+新增多媒體資源  
+(後台 ) media  INSERT  
+手動停用無效媒
+體 (後台 ) media, admin_log  UPDATE (media) + INSERT (admin_log)  
+ 
+12.2 系統資料庫  
+為滿足系統操作需求，本專案設計了以下  7 大類的  SQL 操作範例。  
+a. 僅使用單一資料表的查詢  
+情境：查詢目前活躍且隸屬  ADOR 的偶像團體。  
+SELECT group_name, agency, debut_date FROM `Group` WHERE agency = 
+'ADOR' AND is_active = TRUE;  
+  
+b. 使用兩個資料表的查詢  (JOIN)  
+情境：查詢特定團體  (group_id = 1) 的成員名單及團內擔當。  
+SELECT a.stage_name, a.real_name, ag.role_in_group  
+FROM Artist a JOIN Artist_Group ag ON a.artist_id = ag.artist_id  
+WHERE ag.group_id = 1 AND ag.leave_date IS NULL;  
+ 
+c. 使用三個資料表的查詢  (Multiple JOIN)  
+情境：查詢某位使用者  (user_id = 2) 所收藏的所有團體名稱。  
+SELECT u.username, g.group_name, g.debut_date  
+FROM User u  
+JOIN Favorite_Group fg ON u.user_id = fg.user_id  
+JOIN `Group` g ON fg.group_id = g.group_id  
+WHERE u.user_id = 2;  
+ 
+d. 進階查詢  I (使用  EXISTS, LIKE, NULL)  
+情境  1 (NOT EXISTS, LIKE) ：找出尚未被收藏，且名稱包含「恩」的藝人。  
+SELECT a.artist_id, a.stage_name FROM Artist a  
+WHERE a.stage_name LIKE '% 恩%' AND NOT EXISTS (SELECT 1 FROM 
+Favorite_Artist fa WHERE fa.artist_id = a.artist_id);  
+情境  2 (NULL) ：找出尚未填寫真實姓名的藝人資料。  
+SELECT stage_name, agency FROM Artist WHERE real_name IS NULL;  
+ 
+ 
+ 
+  
+e. 進階查詢  II (使用  GROUP BY, HAVING, COUNT, ORDER BY  
+情境：統計各公司旗下擁有的活躍藝人數量  (限制  2 名以上 )，並依人數排
+序。  
+SELECT agency, COUNT(artist_id) AS total_active_artists FROM Artist  
+WHERE is_active = TRUE GROUP BY agency HAVING COUNT(artist_id) >= 2 
+ORDER BY total_active_artists DESC;  
+ 
+f. 新增或刪除資料的操作  (INSERT / DELETE)  
+新增：使用者將藝人加入收藏。  
+INSERT INTO Favorite_Artist (user_id, artist_id) VALUES (1, 3);  
+刪除：手動刪除無效的多媒體資源。  
+DELETE FROM Media WHERE media_id = 15 AND url = 'Invalid_URL';  
+ 
+g. 修改資料表結構的操作  (ALTER TABLE)  
+情境：在  Artist 表中新增欄位儲存官方  Instagram 帳號。  
+ALTER TABLE Artist ADD COLUMN instagram_handle VARCHAR(100) UNIQUE 
+AFTER description;  
+ 
+ 
+ 
+ 
+  
+13. 資料庫存取層  
+13.1 CRUD 操作程式碼與安全機制展示  
+以下示範負責執行資料庫存取的  Python 程式碼，並說明如何防止  SQL 注入  
+(SQL Injection)  及處理  資料庫連線錯誤。  
+• SQL 查詢與參數處理  (防止  SQL 注入 )： 
+程式碼中絕對不使用字串拼接（如  f"SELECT * FROM artist WHERE 
+name = '{name}'" ），而是使用  execute(sql, params) 的參數化查詢  
+(Parameterized Queries) ，透過  %s 作為佔位符。資料庫驅動程式會自動
+處理跳脫字元，將輸入視為純數據而非可執行的  SQL 指令，徹底防範
+惡意注入（如  ' OR 1=1 --）。  
+• 錯誤處理：  
+使用  try...except 區塊包覆資料庫操作。若遇到連線失敗、主鍵重複或外
+鍵違規，會觸發  mysql.connector.Error 。程式會捕捉該異常並執行  
+db.rollback() 還原交易（針對  INSERT/UPDATE/DELETE ），確保資料
+庫維持一致性，並在日誌中記錄錯誤代碼。  
+程式碼實作範例  (Python)   
+ 
